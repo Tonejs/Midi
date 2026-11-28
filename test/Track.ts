@@ -262,6 +262,16 @@ context("Track", () => {
 	describe("add CC values", () => {
 		const midi = new Midi();
 
+		it("can reuse the same properties across tracks", () => {
+			const props = Object.freeze({ number: 64, ticks: 480, value: 1 });
+			for (const track of [midi.addTrack(), midi.addTrack()]) {
+				track.addCC(props);
+				expect(track.controlChanges[64]).to.have.length(1);
+				expect(track.controlChanges[64][0].ticks).to.equal(480);
+				expect(track.controlChanges[64][0].value).to.equal(1);
+			}
+		});
+
 		it("can add values", () => {
 			const track = midi.addTrack();
 			track.addCC({

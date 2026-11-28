@@ -185,14 +185,14 @@ export class Track {
 		| Omit<ControlChangeInterface, "time">
 	): this {
 		const header = privateHeaderMap.get(this);
+		const { number, ...eventProps } = props;
 		const cc = new ControlChange(
 			{
-				controllerType: props.number,
+				controllerType: number,
 			},
 			header
 		);
-		delete props.number;
-		Object.assign(cc, props);
+		Object.assign(cc, eventProps);
 		if (!Array.isArray(this.controlChanges[cc.number])) {
 			this.controlChanges[cc.number] = [];
 		}
