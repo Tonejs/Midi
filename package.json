@@ -32,7 +32,7 @@
 	"bugs": {
 		"url": "https://github.com/Tonejs/Midi/issues"
 	},
-	"homepage": "https://tonejs.github.com/Midi/",
+	"homepage": "https://tonejs.github.io/Midi/",
 	"devDependencies": {
 		"@babel/core": "^7.2.2",
 		"@babel/polyfill": "^7.2.5",
