@@ -216,46 +216,29 @@ export class Track {
 	}
 
 	/**
-	 * The end time of the last event in the track.
+	 * The duration in seconds, including any trailing silence.
 	 */
 	get duration(): number {
-		if (!this.notes.length) {
-			return 0;
-		}
-
-		let maxDuration =
-			this.notes[this.notes.length - 1].time +
-			this.notes[this.notes.length - 1].duration;
-
-		for (let i = 0; i < this.notes.length - 1; i++) {
-			const duration = this.notes[i].time + this.notes[i].duration;
-			if (maxDuration < duration) {
-				maxDuration = duration;
-			}
-		}
-
-		return maxDuration;
+		return privateHeaderMap.get(this).ticksToSeconds(this.durationTicks);
 	}
 
 	/**
-	 * The end time of the last event in the track in ticks.
+	 * The duration in ticks. Edits can extend past the original end marker.
 	 */
 	get durationTicks(): number {
-		if (!this.notes.length) {
-			return 0;
+		let end = this.endOfTrackTicks ?? 0;
+		for (const note of this.notes) {
+			end = Math.max(end, note.ticks + note.durationTicks);
 		}
-
-		let maxDuration =
-			this.notes[this.notes.length - 1].ticks +
-			this.notes[this.notes.length - 1].durationTicks;
-		for (let i = 0; i < this.notes.length - 1; i++) {
-			const duration = this.notes[i].ticks + this.notes[i].durationTicks;
-			if (maxDuration < duration) {
-				maxDuration = duration;
+		for (const changes of Object.values(this.controlChanges)) {
+			for (const change of changes) {
+				end = Math.max(end, change.ticks);
 			}
 		}
-
-		return maxDuration;
+		for (const bend of this.pitchBends) {
+			end = Math.max(end, bend.ticks);
+		}
+		return end;
 	}
 
 	/**
