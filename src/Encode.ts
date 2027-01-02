@@ -11,7 +11,7 @@ import { ControlChange } from "./ControlChange.js";
 import { KeySignatureEvent, keySignatureKeys, MetaEvent, TempoEvent, TimeSignatureEvent } from "./Header.js";
 import { Midi } from "./Midi.js";
 import { Note } from "./Note.js";
-import { PitchBend } from "./PitchBend.js";
+import { PITCH_BEND_SCALE, PitchBend } from "./PitchBend.js";
 import { Track } from "./Track.js";
 
 /** Used to add `absoluteTime` property. */
@@ -73,12 +73,18 @@ function encodePitchBend(
 	pb: PitchBend,
 	channel: number
 ): (MidiPitchBendEvent & WithAbsoluteTime) {
+	// Scale normalized [-1, 1] back to signed 14-bit [-2^13, 2^13 - 1]
+	// and clamp so +1 does not overflow 14 bits and wrap around to -1.
+	const value = Math.max(
+		-PITCH_BEND_SCALE,
+		Math.min(PITCH_BEND_SCALE - 1, Math.round(pb.value * PITCH_BEND_SCALE))
+	);
 	return {
 		absoluteTime: pb.ticks,
 		channel,
 		deltaTime: 0,
 		type: "pitchBend",
-		value: pb.value,
+		value,
 	};
 }
 
