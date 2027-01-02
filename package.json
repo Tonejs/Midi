@@ -1,6 +1,6 @@
 {
 	"name": "@tonejs/midi",
-	"version": "3.0.5",
+	"version": "3.0.6",
 	"description": "Convert binary midi into JSON",
 	"type": "module",
 	"main": "./dist/Midi.js",
