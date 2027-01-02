@@ -100,4 +100,38 @@ context("Track duration", () => {
 		expect(track.durationTicks).to.equal(0);
 		expect(track.duration).to.equal(0);
 	});
+
+	it("preserves endOfTrackTicks across tracks split by program or channel", () => {
+		const midi = new Midi(writeMidi({
+			header: { format: 1, numTracks: 1, ticksPerBeat: 480 },
+			tracks: [
+				[
+					{ deltaTime: 0, type: "setTempo", microsecondsPerBeat: 500000 },
+					{ deltaTime: 0, type: "controller", channel: 0, controllerType: 7, value: 100 },
+					{ deltaTime: 0, type: "programChange", channel: 0, programNumber: 33 },
+					{ deltaTime: 0, type: "noteOn", channel: 0, noteNumber: 33, velocity: 80 },
+					{ deltaTime: 480, type: "noteOff", channel: 0, noteNumber: 33, velocity: 0 },
+					{ deltaTime: 480, type: "endOfTrack" },
+				],
+			],
+		}));
+
+		expect(midi.tracks).to.have.length(1);
+		expect(midi.tracks[0].endOfTrackTicks).to.equal(960);
+		expect(midi.header.ticksToSeconds(midi.tracks[0].endOfTrackTicks)).to.equal(1);
+	});
+
+	it("handles a raw track containing only an endOfTrack event", () => {
+		const midi = new Midi(writeMidi({
+			header: { format: 1, numTracks: 2, ticksPerBeat: 480 },
+			tracks: [
+				[{ deltaTime: 0, type: "endOfTrack" }],
+				[{ deltaTime: 480, type: "endOfTrack" }],
+			],
+		}));
+
+		expect(midi.tracks).to.have.length(1);
+		expect(midi.tracks[0].endOfTrackTicks).to.equal(480);
+		expect(midi.duration).to.equal(0.5);
+	});
 });

@@ -3,6 +3,9 @@
  * @hidden
  */
 export function search(array: any[], value: any, prop = "ticks"): number {
+	if (typeof value !== "number" || Number.isNaN(value)) {
+		return -1;
+	}
 	let beginning = 0;
 	const len = array.length;
 	let end = len;
@@ -31,6 +34,8 @@ export function search(array: any[], value: any, prop = "ticks"): number {
 		} else if (event[prop] < value) {
 			// search upper
 			beginning = midPoint + 1;
+		} else {
+			return -1;
 		}
 	}
 	return -1;
