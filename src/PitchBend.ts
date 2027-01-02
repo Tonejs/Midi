@@ -1,5 +1,6 @@
-import { Header } from "./Header";
 import { MidiPitchBendEvent } from "midi-file";
+
+import { Header } from "./Header";
 
 const privateHeaderMap = new WeakMap<PitchBend, Header>();
 

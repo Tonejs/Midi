@@ -1,0 +1,15 @@
+{
+	"name": "@tonejs/midi",
+	"entryPoints": ["src"],
+	"entryPointStrategy": "expand",
+	"exclude": [
+		"src/BinarySearch.ts",
+		"src/Encode.ts",
+		"src/InstrumentMaps.ts"
+	],
+	"out": "docs",
+	"excludePrivate": true,
+	"excludeProtected": true,
+	"excludeInternal": true,
+	"hideGenerator": true
+}
