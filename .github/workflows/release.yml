@@ -21,8 +21,6 @@ jobs:
         permissions:
             contents: read
             id-token: write
-        outputs:
-            version: ${{ steps.increment.outputs.version }}
         steps:
             - name: Check out Git repository
               uses: actions/checkout@v4
@@ -40,11 +38,7 @@ jobs:
               run: npm install
 
             - name: Increment version
-              id: increment
-              run: |
-                  npm run increment
-                  VERSION=$(node -p "require('./package.json').version")
-                  echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+              run: npm run increment
 
             - name: Build
               run: npm run build
@@ -58,31 +52,3 @@ jobs:
                       unset NODE_AUTH_TOKEN
                   fi
                   npm publish --provenance --access public
-
-    create-release:
-        name: Create GitHub Release
-        runs-on: ubuntu-latest
-        if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
-        needs: [publish]
-        permissions:
-            contents: write
-        steps:
-            - name: Check out Git repository
-              uses: actions/checkout@v4
-              with:
-                  fetch-depth: 0
-                  ref: ${{ github.event.workflow_run.head_sha }}
-
-            - name: Create and push tag
-              run: |
-                  git config user.name "github-actions[bot]"
-                  git config user.email "github-actions[bot]@users.noreply.github.com"
-                  git tag "v${{ needs.publish.outputs.version }}"
-                  git push origin "v${{ needs.publish.outputs.version }}"
-
-            - name: Create GitHub Release
-              uses: softprops/action-gh-release@v2
-              with:
-                  tag_name: "v${{ needs.publish.outputs.version }}"
-                  name: "v${{ needs.publish.outputs.version }}"
-                  generate_release_notes: true
