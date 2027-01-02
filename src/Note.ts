@@ -1,4 +1,4 @@
-import { Header } from "./Header";
+import { Header } from "./Header.js";
 
 /**
  * Convert a MIDI note into a pitch.

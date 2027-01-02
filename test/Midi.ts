@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "fs";
 import { createServer, Server } from "http";
 import { resolve } from "path";
 
-import { Midi } from "../src/Midi";
+import { Midi } from "../src/Midi.js";
 
 context("Midi", () => {
 
@@ -43,12 +43,12 @@ context("Midi", () => {
 	describe("from a file", () => {
 
 		it("has a duration", () => {
-			const midi = new Midi(readFileSync(resolve(__dirname, "./midi/debussy/childrens_corner_1.mid")));
+			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/debussy/childrens_corner_1.mid")));
 			expect(midi.duration).to.be.closeTo(143, 0.5);
 		});
 
 		it("has a duration in ticks", () => {
-			const midi = new Midi(readFileSync(resolve(__dirname, "./midi/debussy/childrens_corner_1.mid")));
+			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/debussy/childrens_corner_1.mid")));
 			expect(midi.durationTicks).to.equal(144240);
 		});
 	});
@@ -56,7 +56,7 @@ context("Midi", () => {
 	describe("from a url", () => {
 
 		let server: Server | null = null;
-		const midiRoot = resolve(__dirname, "./midi");
+		const midiRoot = resolve(import.meta.dirname, "./midi");
 		before(done => {
 			server = createServer((req, res) => {
 				const filePath = resolve(midiRoot, `.${req.url || "/"}`);
@@ -97,13 +97,13 @@ context("Midi", () => {
 	context("clone", () => {
 
 		it("can clone a midi file", () => {
-			const midi = new Midi(readFileSync(resolve(__dirname, "./midi/bach/bach_846.mid")));
+			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_846.mid")));
 			const clone = midi.clone();
 			expect(midi.toJSON()).to.deep.equal(clone.toJSON());
 		});
 
 		it("changes to the clone dont change the original", () => {
-			const original = new Midi(readFileSync(resolve(__dirname, "./midi/bach/bach_846.mid")));
+			const original = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_846.mid")));
 			const clone = original.clone();
 			// change the clone
 			clone.tracks[0].notes[0].ticks = 111;

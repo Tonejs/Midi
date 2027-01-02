@@ -2,22 +2,27 @@
 	"name": "@tonejs/midi",
 	"version": "2.0.0",
 	"description": "Convert binary midi into JSON",
-	"main": "build/Midi.js",
-	"module": "dist/Midi.js",
-	"jsnext:main": "dist/Midi.js",
-	"unpkg": "build/Midi.js",
-	"types": "dist/Midi.d.ts",
+	"type": "module",
+	"main": "./dist/Midi.js",
+	"module": "./dist/Midi.js",
+	"types": "./dist/Midi.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/Midi.d.ts",
+			"import": "./dist/Midi.js",
+			"default": "./dist/Midi.js"
+		}
+	},
 	"scripts": {
-		"build": "tsc && webpack --mode=production",
+		"build": "tsc",
 		"increment": "node scripts/increment_version.js",
 		"lint": "tsc --noEmit && eslint ./src ./test",
 		"lint:fix": "tsc --noEmit && eslint ./src ./test --fix",
 		"pretty": "prettier ./src ./test -w",
-		"watch": "webpack -w --mode=development",
+		"watch": "tsc --watch",
 		"test": "c8 --include='src/**' --reporter=lcov --reporter=text-summary mocha --timeout=10000 --node-option import=tsx './test/*.ts'"
 	},
 	"files": [
-		"build",
 		"dist",
 		"src",
 		"LICENSE.md",
@@ -51,12 +56,9 @@
 		"prettier": "^3.10.3",
 		"semver": "^7.8.6",
 		"tinyglobby": "^0.2.17",
-		"ts-loader": "^9.6.2",
 		"tsx": "^4.23.18",
 		"typescript": "^5.9.3",
-		"typescript-eslint": "^8.79.0",
-		"webpack": "^5.114.5",
-		"webpack-cli": "^6.0.1"
+		"typescript-eslint": "^8.79.0"
 	},
 	"dependencies": {
 		"midi-file": "^1.2.4"

@@ -2,7 +2,8 @@
 	"compilerOptions": {
 		"noImplicitAny": false,
 		"outDir": "dist",
-		"module": "commonjs",
+		"module": "Node16",
+		"moduleResolution": "Node16",
 		"sourceMap": true,
 		"esModuleInterop": true,
 		"skipLibCheck": true,

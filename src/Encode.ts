@@ -7,12 +7,12 @@ import type {
 } from "midi-file";
 import { writeMidi } from "midi-file";
 
-import { ControlChange } from "./ControlChange";
-import { KeySignatureEvent, keySignatureKeys, MetaEvent, TempoEvent, TimeSignatureEvent } from "./Header";
-import { Midi } from "./Midi";
-import { Note } from "./Note";
-import { PitchBend } from "./PitchBend";
-import { Track } from "./Track";
+import { ControlChange } from "./ControlChange.js";
+import { KeySignatureEvent, keySignatureKeys, MetaEvent, TempoEvent, TimeSignatureEvent } from "./Header.js";
+import { Midi } from "./Midi.js";
+import { Note } from "./Note.js";
+import { PitchBend } from "./PitchBend.js";
+import { Track } from "./Track.js";
 
 /** Used to add `absoluteTime` property. */
 type WithAbsoluteTime = { absoluteTime: number };

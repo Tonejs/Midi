@@ -2,13 +2,13 @@ import { expect } from "chai";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 
-import { Midi } from "../src/Midi";
+import { Midi } from "../src/Midi.js";
 
 context("Note", () => {
 
 	describe("getters for bach 846", () => {
 
-		const midi = new Midi(readFileSync(resolve(__dirname, "./midi/bach/bach_846.mid")));
+		const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_846.mid")));
 
 		it("has midi", () => {
 			expect(midi.tracks[0].notes[0].midi).is.a("number");
@@ -91,7 +91,7 @@ context("Note", () => {
 
 	describe("setters for bach 847", () => {
 
-		const midi = new Midi(readFileSync(resolve(__dirname, "./midi/bach/bach_847.mid")));
+		const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_847.mid")));
 
 		it("set ticks/time", () => {
 			const note = midi.tracks[0].notes[0];

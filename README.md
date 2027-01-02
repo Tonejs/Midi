@@ -11,25 +11,20 @@ Midi makes it straightforward to read and write MIDI files with Javascript. It u
 
 ## Import
 
-Node.js:
+Node.js / TypeScript / ES Modules:
 
 ```javascript
-const { Midi } = require('@tonejs/midi')
+import { Midi } from "@tonejs/midi";
 ```
 
-Typescript / ES6
-
-```javascript
-import { Midi } from '@tonejs/midi'
-```
-
-Browser
+Browser (without a bundler):
 
 ```html
-<script src="https://unpkg.com/@tonejs/midi"></script>
-```
-```javascript
-const midi = new Midi()
+<script type="module">
+  import { Midi } from "https://esm.sh/@tonejs/midi";
+
+  const midi = new Midi();
+</script>
 ```
 
 ## Basic Example
@@ -142,7 +137,7 @@ You can also create midi files from scratch or by modifying an existing file.
 
 ```javascript
 // create a new midi file
-var midi = new Midi()
+const midi = new Midi()
 // add a track
 const track = midi.addTrack()
 track.addNote({
@@ -162,7 +157,7 @@ track.addNote({
 })
  
 // write the output
-fs.writeFileSync("output.mid", new Buffer(midi.toArray()))
+fs.writeFileSync("output.mid", Buffer.from(midi.toArray()))
 ```
 
 ### Acknowledgment
