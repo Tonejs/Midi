@@ -338,4 +338,26 @@ context("Header", () => {
 			).to.equal(476);
 		});
 	});
+
+	describe("non-numeric / invalid search inputs", () => {
+		it("does not hang when ticksToSeconds, secondsToTicks, or ticksToMeasures receive undefined or NaN", () => {
+			const midi = new Midi();
+			midi.header.tempos.push({ bpm: 120, ticks: 0 });
+			midi.header.timeSignatures.push({ ticks: 0, timeSignature: [4, 4] });
+			midi.header.update();
+
+			expect(midi.header.ticksToSeconds(undefined as any)).to.be.NaN;
+			expect(midi.header.ticksToSeconds(NaN)).to.be.NaN;
+			expect(midi.header.secondsToTicks(undefined as any)).to.be.NaN;
+			expect(midi.header.secondsToTicks(NaN)).to.be.NaN;
+			expect(midi.header.ticksToMeasures(undefined as any)).to.be.NaN;
+			expect(midi.header.ticksToMeasures(NaN)).to.be.NaN;
+		});
+
+		it("does not hang if a tempo event has an uncomputed time property", () => {
+			const midi = new Midi();
+			midi.header.tempos.push({ bpm: 120, ticks: 0 });
+			expect(midi.header.secondsToTicks(1)).to.equal(960);
+		});
+	});
 });

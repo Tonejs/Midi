@@ -188,6 +188,16 @@ function splitTracks(tracks: Array<MidiEvent[]>): Array<MidiEvent[]> {
 		const currentProgram = Array(16).fill(0) as Array<number>;
 
 		for (const event of tracks[i]) {
+			if (event.type === "endOfTrack") {
+				if (!newTracks[defaultTrack]) {
+					newTracks.push([]);
+				}
+				for (let t = defaultTrack; t < newTracks.length; t++) {
+					newTracks[t].push({ ...event });
+				}
+				continue;
+			}
+
 			let targetTrack = defaultTrack;
 
 			// If the event has a channel, we need to find that channel's current

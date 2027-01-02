@@ -93,6 +93,13 @@ context("Track", () => {
 		it("has the correct number of tracks", () => {
 			expect(midi.tracks.length).to.equal(17);
 		});
+
+		it("preserves endOfTrackTicks on all split tracks", () => {
+			midi.tracks.forEach((track) => {
+				expect(track.endOfTrackTicks).to.be.a("number");
+				expect(track.endOfTrackTicks).to.be.greaterThan(0);
+			});
+		});
 	});
 
 	describe("control changes on debussy claire de lune", () => {
