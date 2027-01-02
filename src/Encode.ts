@@ -213,7 +213,7 @@ export function encode(midi: Midi): Uint8Array {
 	};
 
 	// Sort and set `deltaTime` of all of the tracks.
-	midiData.tracks = midiData.tracks.map((track: (MidiEvent & WithAbsoluteTime)[]) => {
+	midiData.tracks = midiData.tracks.map((track: (MidiEvent & WithAbsoluteTime)[], index) => {
 		track = track.sort((a, b) => a.absoluteTime - b.absoluteTime);
 		
 		let lastTime = 0;
@@ -223,9 +223,10 @@ export function encode(midi: Midi): Uint8Array {
 			delete note.absoluteTime;
 		});
 
-		// End of track.
+		// The first track holds header events and has no matching Track.
+		const end = index > 0 ? midi.tracks[index - 1].endOfTrackTicks : undefined;
 		track.push({
-			deltaTime: 0,
+			deltaTime: Math.max(0, (end ?? lastTime) - lastTime),
 			meta: true,
 			type: "endOfTrack",
 		} as (MidiEndOfTrackEvent & WithAbsoluteTime));

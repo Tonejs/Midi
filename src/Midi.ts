@@ -77,7 +77,7 @@ export class Midi {
 			this.tracks = midiData.tracks.map(trackData => new Track(trackData, this.header));
 
 			// If it's format 1 and there are no notes on the first track, remove it.
-			if (midiData.header.format === 1 && this.tracks[0].duration === 0) {
+			if (midiData.header.format === 1 && this.tracks[0].notes.length === 0) {
 				this.tracks.shift();
 			}
 		}
@@ -98,18 +98,14 @@ export class Midi {
 	 * The total length of the file in seconds.
 	 */
 	get duration(): number {
-		// Get the max of the last note of all the tracks.
-		const durations = this.tracks.map(t => t.duration);
-		return Math.max(...durations);
+		return Math.max(0, ...this.tracks.map(t => t.duration));
 	}
 
 	/**
 	 * The total length of the file in ticks.
 	 */
 	get durationTicks(): number {
-		// Get the max of the last note of all the tracks.
-		const durationTicks = this.tracks.map(t => t.durationTicks);
-		return Math.max(...durationTicks);
+		return Math.max(0, ...this.tracks.map(t => t.durationTicks));
 	}
 
 	/**

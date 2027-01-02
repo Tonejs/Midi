@@ -44,12 +44,12 @@ context("Midi", () => {
 
 		it("has a duration", () => {
 			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/debussy/childrens_corner_1.mid")));
-			expect(midi.duration).to.be.closeTo(143, 0.5);
+			expect(midi.duration).to.be.closeTo(144, 0.5);
 		});
 
 		it("has a duration in ticks", () => {
 			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/debussy/childrens_corner_1.mid")));
-			expect(midi.durationTicks).to.equal(144240);
+			expect(midi.durationTicks).to.equal(144847);
 		});
 	});
 

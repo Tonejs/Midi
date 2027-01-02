@@ -74,12 +74,14 @@ The data parsed from the midi file looks like this:
                                       // this is read only
   },
 
-  duration: Number,                   // the time until the last note finishes
+  duration: Number,                   // seconds including trailing silence
+  durationTicks: Number,              // the same duration in ticks
 
   // an array of midi tracks
   tracks: [
     {
       name: String,                   // the track name if one was given
+      endOfTrackTicks: Number,         // optional end marker, in ticks
 
       channel: Number,                // channel
                                       // the ID for this channel; 9 and 10 are
