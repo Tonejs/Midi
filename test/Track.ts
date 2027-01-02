@@ -343,4 +343,30 @@ context("Track", () => {
 			expect(roundTripped.tracks[0].pitchBends[2].value).to.be.closeTo(1, 0.001);
 		});
 	});
+
+	describe("channel on tracks with no notes", () => {
+		it("sets channel from control change events", () => {
+			const midi = new Midi();
+			const track = midi.addTrack();
+			track.channel = 5;
+			track.addCC({ number: 64, ticks: 0, value: 1 });
+
+			const parsed = new Midi(midi.toArray());
+			expect(parsed.tracks).to.have.length(1);
+			expect(parsed.tracks[0].notes).to.have.length(0);
+			expect(parsed.tracks[0].channel).to.equal(5);
+		});
+
+		it("sets channel from pitch bend events", () => {
+			const midi = new Midi();
+			const track = midi.addTrack();
+			track.channel = 3;
+			track.addPitchBend({ ticks: 0, value: 0.5 });
+
+			const parsed = new Midi(midi.toArray());
+			expect(parsed.tracks).to.have.length(1);
+			expect(parsed.tracks[0].notes).to.have.length(0);
+			expect(parsed.tracks[0].channel).to.equal(3);
+		});
+	});
 });
