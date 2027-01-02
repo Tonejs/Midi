@@ -4,6 +4,7 @@ import { basename, resolve } from "path";
 import { globSync } from "tinyglobby";
 
 import { Midi } from "../src/Midi.js";
+import type { PitchBendJSON } from "../src/PitchBend.js";
 
 describe("JSON", () => {
 
@@ -116,6 +117,123 @@ describe("JSON", () => {
 			expect(midi.tracks).to.have.length(10);
 			expect(midi.tracks[0].notes).to.have.length(415);
 			expect(midi.toJSON()).to.deep.equal(json);
+		});
+
+		const makeTrackJSON = (
+			pitchBends: PitchBendJSON[],
+			tempos: { bpm: number; ticks: number }[] = [{ bpm: 120, ticks: 0 }]
+		) => ({
+			header: {
+				name: "pitch-bend-test",
+				ppq: 480,
+				meta: [],
+				tempos,
+				timeSignatures: [],
+				keySignatures: [],
+			},
+			tracks: [
+				{
+					name: "lead",
+					channel: 0,
+					instrument: {
+						number: 0,
+						name: "acoustic grand piano",
+						family: "piano",
+					},
+					controlChanges: {},
+					notes: [],
+					pitchBends,
+				},
+			],
+		});
+
+		it("restores pitchBends from ticks without hanging when time is omitted", () => {
+			for (const tempos of [[{ bpm: 120, ticks: 0 }], []]) {
+				const midi = new Midi();
+				midi.fromJSON(
+					makeTrackJSON(
+						[{ value: 0.5, ticks: 480 } as PitchBendJSON],
+						tempos
+					)
+				);
+
+				expect(midi.tracks[0].pitchBends).to.have.length(1);
+				expect(midi.tracks[0].pitchBends[0].ticks).to.equal(480);
+				expect(midi.tracks[0].pitchBends[0].value).to.equal(0.5);
+				expect(midi.tracks[0].pitchBends[0].time).to.equal(0.5);
+				expect(midi.toJSON().tracks[0].pitchBends).to.deep.equal([
+					{ ticks: 480, time: 0.5, value: 0.5 },
+				]);
+			}
+		});
+
+		it("preserves authoritative ticks (including 0) when time disagrees", () => {
+			const midi = new Midi();
+			midi.fromJSON(
+				makeTrackJSON([
+					{ value: -0.75, ticks: 480, time: 99 },
+					{ value: 0.25, ticks: 0, time: 99 },
+				])
+			);
+
+			expect(midi.toJSON().tracks[0].pitchBends).to.deep.equal([
+				{ ticks: 0, time: 0, value: 0.25 },
+				{ ticks: 480, time: 0.5, value: -0.75 },
+			]);
+		});
+
+		it("restores pitchBends from finite time when ticks is omitted", () => {
+			for (const tempos of [[{ bpm: 120, ticks: 0 }], []]) {
+				const single = new Midi();
+				single.fromJSON(
+					makeTrackJSON(
+						[{ value: 0.25, time: 0.5 } as PitchBendJSON],
+						tempos
+					)
+				);
+				expect(single.tracks[0].pitchBends).to.have.length(1);
+				expect(single.tracks[0].pitchBends[0].ticks).to.equal(480);
+				expect(single.tracks[0].pitchBends[0].time).to.equal(0.5);
+				expect(single.toJSON().tracks[0].pitchBends).to.deep.equal([
+					{ ticks: 480, time: 0.5, value: 0.25 },
+				]);
+			}
+
+			const mixed = new Midi();
+			mixed.fromJSON(
+				makeTrackJSON([
+					{ value: -0.5, ticks: 0, time: 0 },
+					{ value: 0.25, time: 0.5 } as PitchBendJSON,
+				])
+			);
+			expect(mixed.toJSON().tracks[0].pitchBends).to.deep.equal([
+				{ ticks: 0, time: 0, value: -0.5 },
+				{ ticks: 480, time: 0.5, value: 0.25 },
+			]);
+		});
+
+		it("skips pitchBends without any finite position and round-trips valid ones", () => {
+			const skipped = new Midi();
+			skipped.fromJSON(
+				makeTrackJSON([
+					{ value: 0.1 } as PitchBendJSON,
+					{ value: 0.2, ticks: NaN, time: Infinity },
+					{ value: 0.5, ticks: 480, time: 0.5 },
+				])
+			);
+			expect(skipped.toJSON().tracks[0].pitchBends).to.deep.equal([
+				{ ticks: 480, time: 0.5, value: 0.5 },
+			]);
+
+			const original = new Midi();
+			original.header.setTempo(120);
+			const track = original.addTrack();
+			track.addPitchBend({ value: 0, ticks: 0 });
+			track.addPitchBend({ value: 0.75, ticks: 960 });
+			const json = original.toJSON();
+			const copy = new Midi();
+			copy.fromJSON(json);
+			expect(copy.toJSON()).to.deep.equal(json);
 		});
 	});
 });

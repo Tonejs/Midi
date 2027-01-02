@@ -302,11 +302,17 @@ export class Track {
 			});
 		});
 		json.pitchBends.forEach((pb) => {
-			this.addPitchBend({
-				value: pb.value,
-				ticks: pb.value,
-				time: pb.time
-			});
+			if (Number.isFinite(pb.ticks)) {
+				this.addPitchBend({
+					value: pb.value,
+					ticks: pb.ticks,
+				});
+			} else if (Number.isFinite(pb.time)) {
+				this.addPitchBend({
+					value: pb.value,
+					time: pb.time,
+				});
+			}
 		});
 	}
 
