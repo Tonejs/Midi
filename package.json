@@ -9,7 +9,6 @@
 	"types": "dist/Midi.d.ts",
 	"scripts": {
 		"build": "tsc && webpack --mode=production",
-		"docs": "typedoc",
 		"increment": "node scripts/increment_version.js",
 		"lint": "tsc --noEmit && eslint ./src ./test",
 		"lint:fix": "tsc --noEmit && eslint ./src ./test --fix",
@@ -54,7 +53,6 @@
 		"tinyglobby": "^0.2.17",
 		"ts-loader": "^9.6.2",
 		"tsx": "^4.23.18",
-		"typedoc": "^0.28.20",
 		"typescript": "^5.9.3",
 		"typescript-eslint": "^8.79.0",
 		"webpack": "^5.114.5",
