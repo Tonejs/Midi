@@ -2,13 +2,14 @@
 	"compilerOptions": {
 		"noImplicitAny": false,
 		"outDir": "dist",
-		"module": "commonjs",
+		"module": "Node16",
+		"moduleResolution": "Node16",
 		"sourceMap": true,
 		"esModuleInterop": true,
-		"target" : "es5",
+		"skipLibCheck": true,
+		"target": "ES2020",
 		"declaration": true,
-		// "noUnusedLocals": true,
-		"lib" : ["es2015", "es2017", "dom"],
+		"lib": ["ES2020", "DOM"],
 		"types": [
 			"node",
 			"mocha"
@@ -16,12 +17,5 @@
 	},
 	"include": [
 		"./src/*.ts"
-	],
-	"typedocOptions": {
-		"exclude" : ["./src/Encode.ts", "./src/BinarySearch.ts", "./src/InstrumentMaps.ts"],
-		"mode": "file",
-		"excludeNotExported" : true,
-		"out": "docs",
-		"theme" : "minimal"
-  }
+	]
 }

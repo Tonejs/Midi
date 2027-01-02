@@ -1,9 +1,9 @@
 import { expect } from "chai";
 import { readFileSync } from "fs";
 import { basename, resolve } from "path";
-import { Midi } from "../src/Midi";
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const glob = require("glob");
+import { globSync } from "tinyglobby";
+
+import { Midi } from "../src/Midi.js";
 
 function parseGroundTruth(path) {
 	const textData = readFileSync(`${path}.txt`).toString();
@@ -20,7 +20,7 @@ function parseGroundTruth(path) {
 
 describe("matches pre-parsed midi", async () => {
 
-	const midiFiles = glob.sync(resolve(__dirname, "./midi/*/*.mid"));
+	const midiFiles = globSync(resolve(import.meta.dirname, "./midi/*/*.mid"));
 	midiFiles.forEach(file => {
 		it(`parsed ${basename(file)} correctly`, () => {
 			const midi = new Midi(readFileSync(file));
@@ -31,7 +31,6 @@ describe("matches pre-parsed midi", async () => {
 				const noteLimit = 30;
 				// const truthTrack = truth[trackIndex].slice(0, noteLimit)
 				track.notes.slice(0, noteLimit).forEach(note => {
-					// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
 					// @ts-ignore
 					const match = truth.find(truthTrack => {
 						truthTrack = truthTrack.slice(0, noteLimit + 10);

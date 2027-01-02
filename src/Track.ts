@@ -9,14 +9,13 @@ import type {
 // Used to add `absoluteTime` property to 'MidiEvent's.
 type WithAbsoluteTime = { absoluteTime: number; };
 
-import { insert } from "./BinarySearch";
-import { ControlChange, ControlChangeInterface } from "./ControlChange";
-import { ControlChangesJSON, createControlChanges } from "./ControlChanges";
-import { PitchBend, PitchBendInterface, PitchBendJSON } from "./PitchBend";
-
-import { Header } from "./Header";
-import { Instrument, InstrumentJSON } from "./Instrument";
-import { Note, NoteConstructorInterface, NoteJSON } from "./Note";
+import { insert } from "./BinarySearch.js";
+import { ControlChange, ControlChangeInterface } from "./ControlChange.js";
+import { ControlChangesJSON, createControlChanges } from "./ControlChanges.js";
+import { Header } from "./Header.js";
+import { Instrument, InstrumentJSON } from "./Instrument.js";
+import { Note, NoteConstructorInterface, NoteJSON } from "./Note.js";
+import { PITCH_BEND_SCALE, PitchBend, PitchBendInterface, PitchBendJSON } from "./PitchBend.js";
 
 const privateHeaderMap = new WeakMap<Track, Header>();
 
@@ -87,11 +86,14 @@ export class Track {
 				(event) => event.type === "noteOff"
 			) as (MidiNoteOffEvent & WithAbsoluteTime)[];
 
+			let channelIsSet = false;
+
 			while (noteOns.length) {
 				const currentNote = noteOns.shift();
 
 				// Set the channel based on the note.
 				this.channel = currentNote.channel;
+				channelIsSet = true;
 
 				// Find the corresponding note off.
 				const offIndex = noteOffs.findIndex(
@@ -119,6 +121,10 @@ export class Track {
 				(event) => event.type === "controller"
 			) as (MidiControllerEvent & WithAbsoluteTime)[];
 			controlChanges.forEach((event) => {
+				if (!channelIsSet) {
+					this.channel = event.channel;
+					channelIsSet = true;
+				}
 				this.addCC({
 					number: event.controllerType,
 					ticks: event.absoluteTime,
@@ -130,10 +136,14 @@ export class Track {
 				(event) => event.type === "pitchBend"
 			) as (MidiPitchBendEvent & WithAbsoluteTime)[];
 			pitchBends.forEach((event) => {
+				if (!channelIsSet) {
+					this.channel = event.channel;
+					channelIsSet = true;
+				}
 				this.addPitchBend({
 					ticks: event.absoluteTime,
-					// Scale the value between -2^13 to 2^13 to -2 to 2.
-					value: event.value / Math.pow(2, 13),
+					// Scale the value from [-2^13, 2^13 - 1] to [-1, 1).
+					value: event.value / PITCH_BEND_SCALE,
 				});
 			});
 
@@ -185,14 +195,14 @@ export class Track {
 		| Omit<ControlChangeInterface, "time">
 	): this {
 		const header = privateHeaderMap.get(this);
+		const { number, ...eventProps } = props;
 		const cc = new ControlChange(
 			{
-				controllerType: props.number,
+				controllerType: number,
 			},
 			header
 		);
-		delete props.number;
-		Object.assign(cc, props);
+		Object.assign(cc, eventProps);
 		if (!Array.isArray(this.controlChanges[cc.number])) {
 			this.controlChanges[cc.number] = [];
 		}

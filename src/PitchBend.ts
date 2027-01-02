@@ -1,7 +1,14 @@
-import { Header } from "./Header";
 import { MidiPitchBendEvent } from "midi-file";
 
+import { Header } from "./Header.js";
+
 const privateHeaderMap = new WeakMap<PitchBend, Header>();
+
+/**
+ * Scale factor for 14-bit MIDI pitch bend values ([-2^13, 2^13 - 1]).
+ * @hidden
+ */
+export const PITCH_BEND_SCALE = Math.pow(2, 13);
 
 /**
  * Represents a pitch bend event.
