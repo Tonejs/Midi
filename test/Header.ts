@@ -2,7 +2,7 @@ import { expect } from "chai";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 
-import { Midi } from "../src/Midi";
+import { Midi } from "../src/Midi.js";
 
 context("Header", () => {
 	describe("empty midi file", () => {
@@ -18,7 +18,7 @@ context("Header", () => {
 	describe("parses beethoven Symphony 7", () => {
 		const midi = new Midi(
 			readFileSync(
-				resolve(__dirname, "./midi/beethoven/symphony_7_2.mid")
+				resolve(import.meta.dirname, "./midi/beethoven/symphony_7_2.mid")
 			)
 		);
 
@@ -58,7 +58,7 @@ context("Header", () => {
 	describe("parses debussy claire de lune", () => {
 		const midi = new Midi(
 			readFileSync(
-				resolve(__dirname, "./midi/debussy/claire_de_lune.mid")
+				resolve(import.meta.dirname, "./midi/debussy/claire_de_lune.mid")
 			)
 		);
 
@@ -94,7 +94,7 @@ context("Header", () => {
 
 	describe("can get a tempo on a track which isn't the first track", () => {
 		const midi = new Midi(
-			readFileSync(resolve(__dirname, "./midi/230_bpm_multitrack.mid"))
+			readFileSync(resolve(import.meta.dirname, "./midi/230_bpm_multitrack.mid"))
 		);
 
 		it("parsed the PPQ", () => {
@@ -243,7 +243,7 @@ context("Header", () => {
 	describe("Time Signature measures", () => {
 		const midi = new Midi(
 			readFileSync(
-				resolve(__dirname, "./midi/bartok/concerto_for_orchestra_1.mid")
+				resolve(import.meta.dirname, "./midi/bartok/concerto_for_orchestra_1.mid")
 			)
 		);
 		const ppq = midi.header.ppq;

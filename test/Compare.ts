@@ -3,7 +3,7 @@ import { readFileSync } from "fs";
 import { basename, resolve } from "path";
 import { globSync } from "tinyglobby";
 
-import { Midi } from "../src/Midi";
+import { Midi } from "../src/Midi.js";
 
 function parseGroundTruth(path) {
 	const textData = readFileSync(`${path}.txt`).toString();
@@ -20,7 +20,7 @@ function parseGroundTruth(path) {
 
 describe("matches pre-parsed midi", async () => {
 
-	const midiFiles = globSync(resolve(__dirname, "./midi/*/*.mid"));
+	const midiFiles = globSync(resolve(import.meta.dirname, "./midi/*/*.mid"));
 	midiFiles.forEach(file => {
 		it(`parsed ${basename(file)} correctly`, () => {
 			const midi = new Midi(readFileSync(file));

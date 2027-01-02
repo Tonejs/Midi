@@ -1,6 +1,6 @@
 import type { MidiControllerEvent } from "midi-file";
 
-import { Header } from "./Header";
+import { Header } from "./Header.js";
 
 /**
  * @hidden

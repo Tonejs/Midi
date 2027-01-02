@@ -9,13 +9,13 @@ import type {
 // Used to add `absoluteTime` property to 'MidiEvent's.
 type WithAbsoluteTime = { absoluteTime: number; };
 
-import { insert } from "./BinarySearch";
-import { ControlChange, ControlChangeInterface } from "./ControlChange";
-import { ControlChangesJSON, createControlChanges } from "./ControlChanges";
-import { Header } from "./Header";
-import { Instrument, InstrumentJSON } from "./Instrument";
-import { Note, NoteConstructorInterface, NoteJSON } from "./Note";
-import { PitchBend, PitchBendInterface, PitchBendJSON } from "./PitchBend";
+import { insert } from "./BinarySearch.js";
+import { ControlChange, ControlChangeInterface } from "./ControlChange.js";
+import { ControlChangesJSON, createControlChanges } from "./ControlChanges.js";
+import { Header } from "./Header.js";
+import { Instrument, InstrumentJSON } from "./Instrument.js";
+import { Note, NoteConstructorInterface, NoteJSON } from "./Note.js";
+import { PitchBend, PitchBendInterface, PitchBendJSON } from "./PitchBend.js";
 
 const privateHeaderMap = new WeakMap<Track, Header>();
 
