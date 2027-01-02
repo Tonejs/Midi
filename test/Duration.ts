@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import { writeMidi } from "midi-file";
-import { Midi } from "../src/Midi";
+
+import { Midi } from "../src/Midi.js";
 
 context("Track duration", () => {
 	it("counts the silent tail at the tempo in effect there", () => {
@@ -89,5 +90,14 @@ context("Track duration", () => {
 		track.addPitchBend({ ticks: 480, value: 0 });
 		expect(track.durationTicks).to.equal(480);
 		expect(new Midi(midi.toArray()).durationTicks).to.equal(480);
+	});
+
+	it("ignores cleared control change lanes when computing duration", () => {
+		const midi = new Midi();
+		const track = midi.addTrack();
+		track.addCC({ number: 64, ticks: 240, value: 1 });
+		track.controlChanges.sustain = null;
+		expect(track.durationTicks).to.equal(0);
+		expect(track.duration).to.equal(0);
 	});
 });

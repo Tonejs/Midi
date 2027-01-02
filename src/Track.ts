@@ -241,6 +241,9 @@ export class Track {
 			end = Math.max(end, note.ticks + note.durationTicks);
 		}
 		for (const changes of Object.values(this.controlChanges)) {
+			if (!changes) {
+				continue;
+			}
 			for (const change of changes) {
 				end = Math.max(end, change.ticks);
 			}
