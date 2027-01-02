@@ -13,11 +13,44 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    publish:
-        name: Build and publish to npm
+    bump:
+        name: Bump version
         runs-on: ubuntu-latest
         # Only run when Tests passed and the trigger was a push (i.e. a merged PR, not a PR open/sync)
         if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+        permissions:
+            contents: write
+        steps:
+            - name: Check out Git repository
+              uses: actions/checkout@v4
+              with:
+                  ref: master
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: "npm"
+
+            - name: Bump patch version
+              id: bump
+              run: |
+                  npm version patch --no-git-tag-version
+                  NEW_VERSION=$(node -p "require('./package.json').version")
+                  echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+
+            - name: Commit and push version bump
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "github-actions[bot]@users.noreply.github.com"
+                  git add package.json package-lock.json
+                  git commit -m "v${{ steps.bump.outputs.new_version }}" -m "[skip ci]"
+                  git push origin master
+
+    publish:
+        name: Build and publish to npm
+        runs-on: ubuntu-latest
+        needs: [bump]
         permissions:
             contents: read
             id-token: write
@@ -25,7 +58,7 @@ jobs:
             - name: Check out Git repository
               uses: actions/checkout@v4
               with:
-                  ref: ${{ github.event.workflow_run.head_sha }}
+                  ref: master
 
             - name: Setup Node.js
               uses: actions/setup-node@v4
@@ -36,9 +69,6 @@ jobs:
 
             - name: Install dependencies
               run: npm install
-
-            - name: Increment version
-              run: npm run increment
 
             - name: Build
               run: npm run build

@@ -1,6 +1,6 @@
 {
 	"name": "@tonejs/midi",
-	"version": "3.0.0",
+	"version": "3.0.3",
 	"description": "Convert binary midi into JSON",
 	"type": "module",
 	"main": "./dist/Midi.js",
@@ -16,7 +16,6 @@
 	},
 	"scripts": {
 		"build": "tsc && webpack --mode=production",
-		"increment": "node scripts/increment_version.js",
 		"lint": "tsc --noEmit && eslint ./src ./test",
 		"lint:fix": "tsc --noEmit && eslint ./src ./test --fix",
 		"pretty": "prettier ./src ./test -w",
@@ -56,7 +55,6 @@
 		"eslint-plugin-unused-imports": "^4.1.4",
 		"mocha": "^12.0.3",
 		"prettier": "^3.10.3",
-		"semver": "^7.8.6",
 		"tinyglobby": "^0.2.17",
 		"ts-loader": "^9.6.2",
 		"tsx": "^4.23.18",
