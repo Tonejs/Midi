@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.org/Tonejs/Midi.svg?branch=master)](https://travis-ci.org/Tonejs/Midi)
+[![Tests](https://github.com/Tonejs/Midi/actions/workflows/test.yml/badge.svg)](https://github.com/Tonejs/Midi/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/Tonejs/Midi/branch/master/graph/badge.svg)](https://codecov.io/gh/Tonejs/Midi)
 
 ## Installation
@@ -11,25 +11,19 @@ Midi makes it straightforward to read and write MIDI files with Javascript. It u
 
 ## Import
 
-Node.js:
+Node.js / TypeScript / ES Modules:
 
 ```javascript
-const { Midi } = require('@tonejs/midi')
+import { Midi } from "@tonejs/midi";
 ```
 
-Typescript / ES6
-
-```javascript
-import { Midi } from '@tonejs/midi'
-```
-
-Browser
+Browser:
 
 ```html
 <script src="https://unpkg.com/@tonejs/midi"></script>
 ```
 ```javascript
-const midi = new Midi()
+const midi = new Midi();
 ```
 
 ## Basic Example
@@ -142,7 +136,7 @@ You can also create midi files from scratch or by modifying an existing file.
 
 ```javascript
 // create a new midi file
-var midi = new Midi()
+const midi = new Midi()
 // add a track
 const track = midi.addTrack()
 track.addNote({
@@ -162,7 +156,7 @@ track.addNote({
 })
  
 // write the output
-fs.writeFileSync("output.mid", new Buffer(midi.toArray()))
+fs.writeFileSync("output.mid", Buffer.from(midi.toArray()))
 ```
 
 ### Acknowledgment

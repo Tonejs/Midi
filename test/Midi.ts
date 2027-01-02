@@ -1,14 +1,9 @@
 import { expect } from "chai";
-import { readFileSync, unlinkSync, writeFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
+import { createServer, Server } from "http";
 import { resolve } from "path";
-import { Midi } from "../src/Midi";
-// add fetch to the window so that the fetch function could work
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const fetch = require("node-fetch");
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
-global.fetch = fetch;
-import { createServer } from "http-server";
+
+import { Midi } from "../src/Midi.js";
 
 context("Midi", () => {
 
@@ -48,28 +43,36 @@ context("Midi", () => {
 	describe("from a file", () => {
 
 		it("has a duration", () => {
-			const midi = new Midi(readFileSync(resolve(__dirname, "./midi/debussy/childrens_corner_1.mid")));
+			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/debussy/childrens_corner_1.mid")));
 			expect(midi.duration).to.be.closeTo(143, 0.5);
 		});
 
 		it("has a duration in ticks", () => {
-			const midi = new Midi(readFileSync(resolve(__dirname, "./midi/debussy/childrens_corner_1.mid")));
+			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/debussy/childrens_corner_1.mid")));
 			expect(midi.durationTicks).to.equal(144240);
 		});
 	});
 
 	describe("from a url", () => {
 
-		let server = null;
+		let server: Server | null = null;
+		const midiRoot = resolve(import.meta.dirname, "./midi");
 		before(done => {
-			server = createServer({
-				root: resolve(__dirname, "./midi"),
+			server = createServer((req, res) => {
+				const filePath = resolve(midiRoot, `.${req.url || "/"}`);
+				if (existsSync(filePath)) {
+					res.writeHead(200, { "Content-Type": "audio/midi" });
+					res.end(readFileSync(filePath));
+				} else {
+					res.writeHead(404);
+					res.end();
+				}
 			});
 			server.listen(9999, () => done());
 		});
 
-		after(() => {
-			server.close();
+		after(done => {
+			server.close(() => done());
 		});
 
 		it("can use static fromUrl method", async () => {
@@ -94,13 +97,13 @@ context("Midi", () => {
 	context("clone", () => {
 
 		it("can clone a midi file", () => {
-			const midi = new Midi(readFileSync(resolve(__dirname, "./midi/bach/bach_846.mid")));
+			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_846.mid")));
 			const clone = midi.clone();
 			expect(midi.toJSON()).to.deep.equal(clone.toJSON());
 		});
 
 		it("changes to the clone dont change the original", () => {
-			const original = new Midi(readFileSync(resolve(__dirname, "./midi/bach/bach_846.mid")));
+			const original = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_846.mid")));
 			const clone = original.clone();
 			// change the clone
 			clone.tracks[0].notes[0].ticks = 111;

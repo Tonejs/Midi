@@ -1,5 +1,4 @@
-import { controlChangeIds } from "./ControlChange";
-import { ControlChange, ControlChangeJSON } from "./ControlChange";
+import { ControlChange, controlChangeIds, ControlChangeJSON } from "./ControlChange.js";
 
 export interface ControlChanges {
 	[key: string]: ControlChange[];

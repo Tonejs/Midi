@@ -1,17 +1,16 @@
 import { expect } from "chai";
-import { readFileSync, writeFileSync } from "fs";
-import { parseMidi } from "midi-file";
+import { readFileSync } from "fs";
 import { basename, resolve } from "path";
-import { Midi } from "../src/Midi";
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const glob = require("glob");
+import { globSync } from "tinyglobby";
+
+import { Midi } from "../src/Midi.js";
 
 describe("JSON", () => {
 
 	context("toJSON", () => {
 
 		it("bach 846 is converted to JSON", () => {
-			const midi = new Midi(readFileSync(resolve(__dirname, "./midi/bach/bach_846.mid")));
+			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_846.mid")));
 			const json = midi.toJSON();
 			expect(json).to.have.property("header");
 			expect(json.header).to.have.property("tempos");
@@ -43,7 +42,7 @@ describe("JSON", () => {
 		});
 
 		it("claire de lune is converted to JSON", () => {
-			const midi = new Midi(readFileSync(resolve(__dirname, "./midi/debussy/claire_de_lune.mid")));
+			const midi = new Midi(readFileSync(resolve(import.meta.dirname, "./midi/debussy/claire_de_lune.mid")));
 			const json = midi.toJSON();
 			expect(json).to.have.property("header");
 			expect(json.header).to.have.property("tempos");
@@ -73,7 +72,7 @@ describe("JSON", () => {
 			expect(json.tracks[0].controlChanges[91][0]).to.have.property("value");
 		});
 
-		const bachFiles = glob.sync(resolve(__dirname, "./midi/bach/*.mid"));
+		const bachFiles = globSync(resolve(import.meta.dirname, "./midi/bach/*.mid"));
 		bachFiles.forEach(file => {
 			it(`can decode and re-encode and re-decode to the same thing - ${basename(file)}`, () => {
 				const midi = new Midi(readFileSync(file));
@@ -109,7 +108,7 @@ describe("JSON", () => {
 	context("fromJSON", () => {
 
 		it("can go from a json representation", () => {
-			const json = JSON.parse(readFileSync(resolve(__dirname, "./midi/bach/bach_846.json")).toString());
+			const json = JSON.parse(readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_846.json")).toString());
 			const midi = new Midi();
 			midi.fromJSON(json);
 			expect(midi.name).to.equal("Das wohltemperierte Klavier I - Praeludium und Fuge 1 in C-Dur BWV 846");

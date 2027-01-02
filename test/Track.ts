@@ -1,13 +1,14 @@
 import { expect } from "chai";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { Midi } from "../src/Midi";
+
+import { Midi } from "../src/Midi.js";
 
 context("Track", () => {
 	describe("getters for beethoven symphony 7", () => {
 		const midi = new Midi(
 			readFileSync(
-				resolve(__dirname, "./midi/beethoven/symphony_7_2.mid")
+				resolve(import.meta.dirname, "./midi/beethoven/symphony_7_2.mid")
 			)
 		);
 
@@ -67,7 +68,7 @@ context("Track", () => {
 
 		it("parses midi drum beat", () => {
 			const drumMidi = new Midi(
-				readFileSync(resolve(__dirname, "./midi/beat.mid"))
+				readFileSync(resolve(import.meta.dirname, "./midi/beat.mid"))
 			);
 			expect(drumMidi.tracks.length).to.equal(1);
 			expect(drumMidi.tracks[0].channel).to.equal(9);
@@ -83,7 +84,7 @@ context("Track", () => {
 		const midi = new Midi(
 			readFileSync(
 				resolve(
-					__dirname,
+					import.meta.dirname,
 					"./midi/beethoven/symphony_7_2_singletrack.mid"
 				)
 			)
@@ -97,7 +98,7 @@ context("Track", () => {
 	describe("control changes on debussy claire de lune", () => {
 		const midi = new Midi(
 			readFileSync(
-				resolve(__dirname, "./midi/debussy/claire_de_lune.mid")
+				resolve(import.meta.dirname, "./midi/debussy/claire_de_lune.mid")
 			)
 		);
 
@@ -154,7 +155,7 @@ context("Track", () => {
 
 	describe("getter for bach in format 0", () => {
 		const midi = new Midi(
-			readFileSync(resolve(__dirname, "./midi/bach/bach_format0.mid"))
+			readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_format0.mid"))
 		);
 
 		it("has 1 track", () => {
@@ -172,7 +173,7 @@ context("Track", () => {
 
 	describe("Non-standard Format 1", () => {
 		const midi = new Midi(
-			readFileSync(resolve(__dirname, "./midi/joplin/TheEntertainer.mid"))
+			readFileSync(resolve(import.meta.dirname, "./midi/joplin/TheEntertainer.mid"))
 		);
 
 		it("has 2 track", () => {
@@ -187,7 +188,7 @@ context("Track", () => {
 
 	describe("Tchaikovsky symphony", () => {
 		const midi = new Midi(
-			readFileSync(resolve(__dirname, "./midi/tchaikovsky_seasons.mid"))
+			readFileSync(resolve(import.meta.dirname, "./midi/tchaikovsky_seasons.mid"))
 		);
 
 		it("doesn't have negative durations", () => {
@@ -202,7 +203,7 @@ context("Track", () => {
 	describe("can add note to beethoven symphony 7", () => {
 		const midi = new Midi(
 			readFileSync(
-				resolve(__dirname, "./midi/beethoven/symphony_7_2.mid")
+				resolve(import.meta.dirname, "./midi/beethoven/symphony_7_2.mid")
 			)
 		);
 
@@ -262,6 +263,16 @@ context("Track", () => {
 	describe("add CC values", () => {
 		const midi = new Midi();
 
+		it("can reuse the same properties across tracks", () => {
+			const props = Object.freeze({ number: 64, ticks: 480, value: 1 });
+			for (const track of [midi.addTrack(), midi.addTrack()]) {
+				track.addCC(props);
+				expect(track.controlChanges[64]).to.have.length(1);
+				expect(track.controlChanges[64][0].ticks).to.equal(480);
+				expect(track.controlChanges[64][0].value).to.equal(1);
+			}
+		});
+
 		it("can add values", () => {
 			const track = midi.addTrack();
 			track.addCC({
@@ -297,13 +308,39 @@ context("Track", () => {
 
 		it("can parse values from midi file", () => {
 			const midi = new Midi(
-				readFileSync(resolve(__dirname, "./midi/pitchBendTest.mid"))
+				readFileSync(resolve(import.meta.dirname, "./midi/pitchBendTest.mid"))
 			);
 			expect(midi.tracks[0].pitchBends[0].value).to.equal(0);
 			expect(midi.tracks[0].pitchBends[0].time).to.equal(0);
 
 			expect(midi.tracks[0].pitchBends[25].ticks).to.equal(480);
 			expect(midi.tracks[0].pitchBends[25].value).to.be.closeTo(1, 0.01);
+		});
+
+		it("round-trips through toArray without flattening the value", () => {
+			const midi = new Midi(
+				readFileSync(resolve(import.meta.dirname, "./midi/pitchBendTest.mid"))
+			);
+			const expected = midi.tracks[0].pitchBends[25].value;
+
+			const roundTripped = new Midi(midi.toArray());
+			expect(roundTripped.tracks[0].pitchBends[25].value).to.be.closeTo(
+				expected,
+				0.01
+			);
+		});
+
+		it("clamps boundary pitch bend values (-1, 0, 1) without wrapping", () => {
+			const midi = new Midi();
+			const track = midi.addTrack();
+			track.addPitchBend({ ticks: 0, value: -1 });
+			track.addPitchBend({ ticks: 120, value: 0 });
+			track.addPitchBend({ ticks: 240, value: 1 });
+
+			const roundTripped = new Midi(midi.toArray());
+			expect(roundTripped.tracks[0].pitchBends[0].value).to.equal(-1);
+			expect(roundTripped.tracks[0].pitchBends[1].value).to.equal(0);
+			expect(roundTripped.tracks[0].pitchBends[2].value).to.be.closeTo(1, 0.001);
 		});
 	});
 });
