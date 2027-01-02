@@ -8,8 +8,7 @@
 	"unpkg": "build/Midi.js",
 	"types": "dist/Midi.d.ts",
 	"scripts": {
-		"remove": "node -e \"fs.rmSync('./build', { recursive: true, force: true }); fs.rmSync('./dist', { recursive: true, force: true })\"",
-		"build": "npm run remove && tsc && webpack --mode=production",
+		"build": "tsc && webpack --mode=production",
 		"docs": "typedoc",
 		"increment": "node scripts/increment_version.js",
 		"lint": "tsc --noEmit && eslint ./src ./test",

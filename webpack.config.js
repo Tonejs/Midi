@@ -9,7 +9,8 @@ module.exports = {
 		path : path.resolve(__dirname, 'build'),
 		filename : '[name].js',
 		libraryTarget : 'umd',
-		globalObject: "typeof self !== 'undefined' ? self : this"
+		globalObject: "typeof self !== 'undefined' ? self : this",
+		clean: true
 	},
 	resolve : {
 		extensions: ['.ts', '.js']
