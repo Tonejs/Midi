@@ -39,7 +39,7 @@
 	"bugs": {
 		"url": "https://github.com/Tonejs/Midi/issues"
 	},
-	"homepage": "https://tonejs.github.com/Midi/",
+	"homepage": "https://tonejs.github.io/Midi/",
 	"publishConfig": {
 		"provenance": true
 	},
