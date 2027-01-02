@@ -1,0 +1,88 @@
+name: Release
+
+on:
+    workflow_run:
+        workflows: ["Tests"]
+        branches:
+            - master
+        types:
+            - completed
+
+concurrency:
+    group: releases
+    cancel-in-progress: false
+
+jobs:
+    publish:
+        name: Build and publish to npm
+        runs-on: ubuntu-latest
+        # Only run when Tests passed and the trigger was a push (i.e. a merged PR, not a PR open/sync)
+        if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+        permissions:
+            contents: read
+            id-token: write
+        outputs:
+            version: ${{ steps.increment.outputs.version }}
+        steps:
+            - name: Check out Git repository
+              uses: actions/checkout@v4
+              with:
+                  ref: ${{ github.event.workflow_run.head_sha }}
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  registry-url: "https://registry.npmjs.org"
+                  cache: "npm"
+
+            - name: Install dependencies
+              run: npm install
+
+            - name: Increment version
+              id: increment
+              run: |
+                  npm run increment
+                  VERSION=$(node -p "require('./package.json').version")
+                  echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+            - name: Build
+              run: npm run build
+
+            - name: Publish to npm
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+              run: |
+                  # Unset empty NODE_AUTH_TOKEN so npm OIDC Trusted Publishing works when no NPM_TOKEN secret is set
+                  if [ -z "$NODE_AUTH_TOKEN" ]; then
+                      unset NODE_AUTH_TOKEN
+                  fi
+                  npm publish --provenance --access public
+
+    create-release:
+        name: Create GitHub Release
+        runs-on: ubuntu-latest
+        if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+        needs: [publish]
+        permissions:
+            contents: write
+        steps:
+            - name: Check out Git repository
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+                  ref: ${{ github.event.workflow_run.head_sha }}
+
+            - name: Create and push tag
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "github-actions[bot]@users.noreply.github.com"
+                  git tag "v${{ needs.publish.outputs.version }}"
+                  git push origin "v${{ needs.publish.outputs.version }}"
+
+            - name: Create GitHub Release
+              uses: softprops/action-gh-release@v2
+              with:
+                  tag_name: "v${{ needs.publish.outputs.version }}"
+                  name: "v${{ needs.publish.outputs.version }}"
+                  generate_release_notes: true
