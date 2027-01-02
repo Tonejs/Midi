@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.org/Tonejs/Midi.svg?branch=master)](https://travis-ci.org/Tonejs/Midi)
+[![Tests](https://github.com/Tonejs/Midi/actions/workflows/test.yml/badge.svg)](https://github.com/Tonejs/Midi/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/Tonejs/Midi/branch/master/graph/badge.svg)](https://codecov.io/gh/Tonejs/Midi)
 
 ## Installation

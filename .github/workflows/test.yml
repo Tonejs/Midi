@@ -1,0 +1,73 @@
+name: Tests
+
+on:
+    pull_request:
+        types: [opened, reopened, synchronize]
+        branches:
+            - master
+    push:
+        branches:
+            - master
+
+jobs:
+    run-tests:
+        name: All tests
+        permissions:
+            contents: read
+            id-token: write
+        runs-on: ubuntu-latest
+        env:
+            CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        steps:
+            - name: Check out Git repository
+              uses: actions/checkout@v4
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22.12.0
+                  cache: "npm"
+            - name: Install dependencies
+              run: npm install
+            - name: All tests
+              run: npm run test
+            - name: Upload coverage
+              uses: codecov/codecov-action@v5
+              with:
+                  fail_ci_if_error: false
+                  token: ${{ secrets.CODECOV_TOKEN }}
+
+    test-lint:
+        name: Linting
+        permissions:
+            contents: read
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out Git repository
+              uses: actions/checkout@v4
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22.12.0
+                  cache: "npm"
+            - name: Install dependencies
+              run: npm install
+            - name: Linting
+              run: npm run lint
+
+    test-build:
+        name: Build
+        permissions:
+            contents: read
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out Git repository
+              uses: actions/checkout@v4
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22.12.0
+                  cache: "npm"
+            - name: Install dependencies
+              run: npm install
+            - name: Build
+              run: npm run build
