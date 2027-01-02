@@ -70,8 +70,8 @@ The data parsed from the midi file looks like this:
     tempos: TempoEvent[],             // the tempo, e.g. 120
     timeSignatures: TimeSignatureEvent[],  // the time signature, e.g. [4, 4],
 
-    PPQ: Number                       // the Pulses Per Quarter of the midi file
-                                      // this is read only
+    ppq: Number                       // the Pulses Per Quarter of the midi file
+                                      // this is read only (getter)
   },
 
   duration: Number,                   // seconds including trailing silence
@@ -153,7 +153,7 @@ track.addNote({
 })
 .addCC({
   number : 64,
-  value : 127,
+  value : 1,
   time : 0.2
 })
  
