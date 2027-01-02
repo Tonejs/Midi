@@ -3,8 +3,8 @@ import type {
 	MidiProgramChangeEvent
 } from "midi-file";
 
-import { DrumKitByPatchID, instrumentByPatchID, InstrumentFamilyByID } from "./InstrumentMaps";
-import { Track } from "./Track";
+import { DrumKitByPatchID, instrumentByPatchID, InstrumentFamilyByID } from "./InstrumentMaps.js";
+import { Track } from "./Track.js";
 
 /**
  * @hidden

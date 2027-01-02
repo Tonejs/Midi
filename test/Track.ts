@@ -1,13 +1,14 @@
 import { expect } from "chai";
 import { readFileSync } from "fs";
 import { resolve } from "path";
-import { Midi } from "../src/Midi";
+
+import { Midi } from "../src/Midi.js";
 
 context("Track", () => {
 	describe("getters for beethoven symphony 7", () => {
 		const midi = new Midi(
 			readFileSync(
-				resolve(__dirname, "./midi/beethoven/symphony_7_2.mid")
+				resolve(import.meta.dirname, "./midi/beethoven/symphony_7_2.mid")
 			)
 		);
 
@@ -67,7 +68,7 @@ context("Track", () => {
 
 		it("parses midi drum beat", () => {
 			const drumMidi = new Midi(
-				readFileSync(resolve(__dirname, "./midi/beat.mid"))
+				readFileSync(resolve(import.meta.dirname, "./midi/beat.mid"))
 			);
 			expect(drumMidi.tracks.length).to.equal(1);
 			expect(drumMidi.tracks[0].channel).to.equal(9);
@@ -83,7 +84,7 @@ context("Track", () => {
 		const midi = new Midi(
 			readFileSync(
 				resolve(
-					__dirname,
+					import.meta.dirname,
 					"./midi/beethoven/symphony_7_2_singletrack.mid"
 				)
 			)
@@ -97,7 +98,7 @@ context("Track", () => {
 	describe("control changes on debussy claire de lune", () => {
 		const midi = new Midi(
 			readFileSync(
-				resolve(__dirname, "./midi/debussy/claire_de_lune.mid")
+				resolve(import.meta.dirname, "./midi/debussy/claire_de_lune.mid")
 			)
 		);
 
@@ -154,7 +155,7 @@ context("Track", () => {
 
 	describe("getter for bach in format 0", () => {
 		const midi = new Midi(
-			readFileSync(resolve(__dirname, "./midi/bach/bach_format0.mid"))
+			readFileSync(resolve(import.meta.dirname, "./midi/bach/bach_format0.mid"))
 		);
 
 		it("has 1 track", () => {
@@ -172,7 +173,7 @@ context("Track", () => {
 
 	describe("Non-standard Format 1", () => {
 		const midi = new Midi(
-			readFileSync(resolve(__dirname, "./midi/joplin/TheEntertainer.mid"))
+			readFileSync(resolve(import.meta.dirname, "./midi/joplin/TheEntertainer.mid"))
 		);
 
 		it("has 2 track", () => {
@@ -187,7 +188,7 @@ context("Track", () => {
 
 	describe("Tchaikovsky symphony", () => {
 		const midi = new Midi(
-			readFileSync(resolve(__dirname, "./midi/tchaikovsky_seasons.mid"))
+			readFileSync(resolve(import.meta.dirname, "./midi/tchaikovsky_seasons.mid"))
 		);
 
 		it("doesn't have negative durations", () => {
@@ -202,7 +203,7 @@ context("Track", () => {
 	describe("can add note to beethoven symphony 7", () => {
 		const midi = new Midi(
 			readFileSync(
-				resolve(__dirname, "./midi/beethoven/symphony_7_2.mid")
+				resolve(import.meta.dirname, "./midi/beethoven/symphony_7_2.mid")
 			)
 		);
 
@@ -297,7 +298,7 @@ context("Track", () => {
 
 		it("can parse values from midi file", () => {
 			const midi = new Midi(
-				readFileSync(resolve(__dirname, "./midi/pitchBendTest.mid"))
+				readFileSync(resolve(import.meta.dirname, "./midi/pitchBendTest.mid"))
 			);
 			expect(midi.tracks[0].pitchBends[0].value).to.equal(0);
 			expect(midi.tracks[0].pitchBends[0].time).to.equal(0);

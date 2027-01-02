@@ -1,5 +1,6 @@
 import type { MidiData, MidiEvent } from "midi-file";
-import { search } from "./BinarySearch";
+
+import { search } from "./BinarySearch.js";
 
 const privatePPQMap = new WeakMap<Header, number>();
 
