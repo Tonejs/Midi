@@ -17,14 +17,13 @@ Node.js / TypeScript / ES Modules:
 import { Midi } from "@tonejs/midi";
 ```
 
-Browser (without a bundler):
+Browser:
 
 ```html
-<script type="module">
-  import { Midi } from "https://esm.sh/@tonejs/midi";
-
-  const midi = new Midi();
-</script>
+<script src="https://unpkg.com/@tonejs/midi"></script>
+```
+```javascript
+const midi = new Midi();
 ```
 
 ## Basic Example

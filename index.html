@@ -10,6 +10,10 @@
 			type="text/javascript"
 			src="https://unpkg.com/@tonejs/ui@0.0.8/build/tonejs-ui.js"
 		></script>
+		<script
+			type="text/javascript"
+			src="https://unpkg.com/@tonejs/midi"
+		></script>
 	</head>
 	<body>
 		<style type="text/css">
@@ -96,9 +100,7 @@
 			<tone-play-toggle disabled></tone-play-toggle>
 		</tone-content>
 
-		<script type="module">
-			import { Midi } from "https://esm.sh/@tonejs/midi";
-
+		<script type="text/javascript">
 			if (
 				!(
 					window.File &&

@@ -6,6 +6,7 @@
 	"main": "./dist/Midi.js",
 	"module": "./dist/Midi.js",
 	"types": "./dist/Midi.d.ts",
+	"unpkg": "./build/Midi.js",
 	"exports": {
 		".": {
 			"types": "./dist/Midi.d.ts",
@@ -14,7 +15,7 @@
 		}
 	},
 	"scripts": {
-		"build": "tsc",
+		"build": "tsc && webpack --mode=production",
 		"increment": "node scripts/increment_version.js",
 		"lint": "tsc --noEmit && eslint ./src ./test",
 		"lint:fix": "tsc --noEmit && eslint ./src ./test --fix",
@@ -23,6 +24,7 @@
 		"test": "c8 --include='src/**' --reporter=lcov --reporter=text-summary mocha --timeout=10000 --node-option import=tsx './test/*.ts'"
 	},
 	"files": [
+		"build",
 		"dist",
 		"src",
 		"LICENSE.md",
@@ -56,9 +58,12 @@
 		"prettier": "^3.10.3",
 		"semver": "^7.8.6",
 		"tinyglobby": "^0.2.17",
+		"ts-loader": "^9.6.2",
 		"tsx": "^4.23.18",
 		"typescript": "^5.9.3",
-		"typescript-eslint": "^8.79.0"
+		"typescript-eslint": "^8.79.0",
+		"webpack": "^5.114.5",
+		"webpack-cli": "^6.0.1"
 	},
 	"dependencies": {
 		"midi-file": "^1.2.4"
