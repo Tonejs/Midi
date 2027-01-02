@@ -33,6 +33,10 @@ jobs:
             - name: Upload coverage
               uses: codecov/codecov-action@v5
               with:
+                  files: ./coverage/lcov.info
+                  disable_search: true
+                  codecov_yml_path: ./.github/codecov.yml
+                  use_oidc: ${{ secrets.CODECOV_TOKEN == '' && !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
                   fail_ci_if_error: false
                   token: ${{ secrets.CODECOV_TOKEN }}
 
