@@ -2,12 +2,11 @@ import type {
 	MidiData,
 	MidiEvent
 } from "midi-file";
-
 import { parseMidi } from "midi-file";
 
+import { encode } from "./Encode";
 import { Header, HeaderJSON } from "./Header";
 import { Track, TrackJSON } from "./Track";
-import { encode } from "./Encode";
 
 /**
  * The main midi parsing class.
@@ -174,8 +173,8 @@ export interface MidiJSON {
 	tracks: TrackJSON[];
 }
 
-export { TrackJSON, Track } from "./Track";
-export { HeaderJSON, Header } from "./Header";
+export { Header,HeaderJSON } from "./Header";
+export { Track,TrackJSON } from "./Track";
 
 /**
  * Given a list of MIDI tracks, make sure that each channel corresponds to at

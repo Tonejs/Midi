@@ -1,14 +1,9 @@
 import { expect } from "chai";
-import { readFileSync, unlinkSync, writeFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
+import { createServer, Server } from "http";
 import { resolve } from "path";
+
 import { Midi } from "../src/Midi";
-// add fetch to the window so that the fetch function could work
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const fetch = require("node-fetch");
-// eslint-disable-next-line @typescript-eslint/ban-ts-ignore
-// @ts-ignore
-global.fetch = fetch;
-import { createServer } from "http-server";
 
 context("Midi", () => {
 
@@ -60,16 +55,24 @@ context("Midi", () => {
 
 	describe("from a url", () => {
 
-		let server = null;
+		let server: Server | null = null;
+		const midiRoot = resolve(__dirname, "./midi");
 		before(done => {
-			server = createServer({
-				root: resolve(__dirname, "./midi"),
+			server = createServer((req, res) => {
+				const filePath = resolve(midiRoot, `.${req.url || "/"}`);
+				if (existsSync(filePath)) {
+					res.writeHead(200, { "Content-Type": "audio/midi" });
+					res.end(readFileSync(filePath));
+				} else {
+					res.writeHead(404);
+					res.end();
+				}
 			});
 			server.listen(9999, () => done());
 		});
 
-		after(() => {
-			server.close();
+		after(done => {
+			server.close(() => done());
 		});
 
 		it("can use static fromUrl method", async () => {

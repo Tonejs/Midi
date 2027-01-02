@@ -12,11 +12,10 @@ type WithAbsoluteTime = { absoluteTime: number; };
 import { insert } from "./BinarySearch";
 import { ControlChange, ControlChangeInterface } from "./ControlChange";
 import { ControlChangesJSON, createControlChanges } from "./ControlChanges";
-import { PitchBend, PitchBendInterface, PitchBendJSON } from "./PitchBend";
-
 import { Header } from "./Header";
 import { Instrument, InstrumentJSON } from "./Instrument";
 import { Note, NoteConstructorInterface, NoteJSON } from "./Note";
+import { PitchBend, PitchBendInterface, PitchBendJSON } from "./PitchBend";
 
 const privateHeaderMap = new WeakMap<Track, Header>();
 

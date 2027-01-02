@@ -1,4 +1,5 @@
 import type { MidiControllerEvent } from "midi-file";
+
 import { Header } from "./Header";
 
 /**

@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import { readFileSync } from "fs";
 import { resolve } from "path";
+
 import { Midi } from "../src/Midi";
 
 context("Header", () => {
