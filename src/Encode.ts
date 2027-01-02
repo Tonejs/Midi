@@ -1,5 +1,3 @@
-import { writeMidi } from "midi-file";
-
 import type {
 	MidiControllerEvent, MidiData, MidiEndOfTrackEvent,
 	MidiEvent, MidiKeySignatureEvent,
@@ -7,15 +5,14 @@ import type {
 	MidiProgramChangeEvent, MidiSetTempoEvent, MidiTextEvent,
 	MidiTimeSignatureEvent, MidiTrackNameEvent
 } from "midi-file";
+import { writeMidi } from "midi-file";
 
-import { KeySignatureEvent, keySignatureKeys, MetaEvent, TempoEvent, TimeSignatureEvent } from "./Header";
-import { ControlChange } from "./ControlChange";
-import { PitchBend } from "./PitchBend";
-import { Midi } from "./Midi";
-import { Note } from "./Note";
-import { Track } from "./Track";
-
-import { flatten } from "array-flatten";
+import { ControlChange } from "./ControlChange.js";
+import { KeySignatureEvent, keySignatureKeys, MetaEvent, TempoEvent, TimeSignatureEvent } from "./Header.js";
+import { Midi } from "./Midi.js";
+import { Note } from "./Note.js";
+import { PitchBend } from "./PitchBend.js";
+import { Track } from "./Track.js";
 
 /** Used to add `absoluteTime` property. */
 type WithAbsoluteTime = { absoluteTime: number };
@@ -43,7 +40,7 @@ function encodeNote(note: Note, channel: number): [
 }
 
 function encodeNotes(track: Track): Array<MidiNoteOnEvent | MidiNoteOffEvent> {
-	return flatten(track.notes.map(note => encodeNote(note, track.channel))) as unknown as Array<MidiNoteOnEvent | MidiNoteOffEvent>;
+	return track.notes.flatMap(note => encodeNote(note, track.channel));
 }
 
 function encodeControlChange(

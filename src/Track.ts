@@ -9,14 +9,13 @@ import type {
 // Used to add `absoluteTime` property to 'MidiEvent's.
 type WithAbsoluteTime = { absoluteTime: number; };
 
-import { insert } from "./BinarySearch";
-import { ControlChange, ControlChangeInterface } from "./ControlChange";
-import { ControlChangesJSON, createControlChanges } from "./ControlChanges";
-import { PitchBend, PitchBendInterface, PitchBendJSON } from "./PitchBend";
-
-import { Header } from "./Header";
-import { Instrument, InstrumentJSON } from "./Instrument";
-import { Note, NoteConstructorInterface, NoteJSON } from "./Note";
+import { insert } from "./BinarySearch.js";
+import { ControlChange, ControlChangeInterface } from "./ControlChange.js";
+import { ControlChangesJSON, createControlChanges } from "./ControlChanges.js";
+import { Header } from "./Header.js";
+import { Instrument, InstrumentJSON } from "./Instrument.js";
+import { Note, NoteConstructorInterface, NoteJSON } from "./Note.js";
+import { PitchBend, PitchBendInterface, PitchBendJSON } from "./PitchBend.js";
 
 const privateHeaderMap = new WeakMap<Track, Header>();
 
@@ -185,14 +184,14 @@ export class Track {
 		| Omit<ControlChangeInterface, "time">
 	): this {
 		const header = privateHeaderMap.get(this);
+		const { number, ...eventProps } = props;
 		const cc = new ControlChange(
 			{
-				controllerType: props.number,
+				controllerType: number,
 			},
 			header
 		);
-		delete props.number;
-		Object.assign(cc, props);
+		Object.assign(cc, eventProps);
 		if (!Array.isArray(this.controlChanges[cc.number])) {
 			this.controlChanges[cc.number] = [];
 		}
